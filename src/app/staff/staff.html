@@ -1,0 +1,155 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+  <div class="container-fluid">
+    <span class="navbar-brand mb-0 h1">Student Portal</span>
+    <div class="d-flex align-items-center">
+      <span class="text-white-50 me-3">Staff Dashboard</span>
+      <button class="btn btn-outline-light btn-sm" (click)="logout()">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<div class="container-fluid">
+  
+  <div class="row g-4 mb-5">
+    
+    <!-- Filter Sidebar Area -->
+    <div class="col-lg-3">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-primary text-white py-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">Search Filters</h6>
+            <button class="btn btn-sm btn-link text-white p-0 text-decoration-none" (click)="reset()">Reset</button>
+          </div>
+        </div>
+        <div class="card-body">
+          
+          <div class="mb-4">
+            <label class="form-label small fw-bold">By School</label>
+            <div class="input-group">
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="schoolSearch" placeholder="School Name">
+              <button class="btn btn-sm btn-outline-primary" (click)="filterBySchool()">Search</button>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label small fw-bold">By Result</label>
+            <div class="input-group">
+              <select class="form-select form-select-sm" [(ngModel)]="resultFilter">
+                <option value="">Full List</option>
+                <option value="true">Passed</option>
+                <option value="false">Failed</option>
+              </select>
+              <button class="btn btn-sm btn-outline-primary" (click)="filterByResult()">Go</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Center Area -->
+    <div class="col-lg-9">
+      <div class="row g-3">
+        
+        <!-- School Strength KPI -->
+        <div class="col-md-4">
+          <div class="card shadow-sm text-center h-100 border-0 border-top border-primary border-4">
+            <div class="card-body p-3">
+              <p class="text-uppercase text-muted small fw-bold mb-1">School Strength</p>
+              <h2 class="display-6 fw-bold text-primary mb-1">
+                {{ schoolCount !== null ? schoolCount : '--' }}
+              </h2>
+              <p class="small text-muted mb-0">
+                {{ schoolSearch ? 'Total in ' + schoolSearch : 'Search school to see count' }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Standard Strength KPI -->
+        <div class="col-md-4">
+          <div class="card shadow-sm text-center h-100 border-0 border-top border-info border-4">
+            <div class="card-body p-3">
+              <p class="text-uppercase text-muted small fw-bold mb-2">Standard Strength</p>
+              <div class="d-flex justify-content-center gap-2 mb-2">
+                <input type="number" class="form-control form-control-sm text-center" style="width: 70px;" [(ngModel)]="standardSearch" placeholder="Std">
+                <button class="btn btn-sm btn-info text-white px-3" (click)="getStdCount()">Check</button>
+              </div>
+              <div class="h4 mb-0 text-info fw-bold" *ngIf="standardCount !== null">
+                {{ standardCount }} <span class="small fw-normal text-muted">Students</span>
+              </div>
+              <div class="text-muted small" *ngIf="standardCount === null">Set standard to see result</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gender Search KPI -->
+        <div class="col-md-4">
+          <div class="card shadow-sm text-center h-100 border-0 border-top border-success border-4">
+            <div class="card-body p-3">
+              <p class="text-uppercase text-muted small fw-bold mb-2">Gender Search (Combined)</p>
+              <div class="d-flex justify-content-center gap-1 mb-2">
+                <select class="form-select form-select-sm" style="width: 90px;" [(ngModel)]="strengthGender">
+                  <option value="">Gender</option>
+                  <option value="Male">M</option>
+                  <option value="Female">F</option>
+                </select>
+                <input type="number" class="form-control form-control-sm text-center" style="width: 60px;" [(ngModel)]="strengthStandard" placeholder="Std">
+                <button class="btn btn-sm btn-success px-2" (click)="checkStrengthDetail()">OK</button>
+              </div>
+              <div class="h4 mb-0 text-success fw-bold" *ngIf="strengthCount !== null">
+                {{ strengthCount }} <span class="small fw-normal text-muted">Found</span>
+              </div>
+              <div class="text-muted small" *ngIf="strengthCount === null">Enter details above</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Student List -->
+  <div class="card shadow-sm border-0 mb-5">
+    <div class="card-header bg-white border-bottom-0 py-3">
+      <h5 class="mb-0 fw-bold">Student Records</h5>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">RegNo</th>
+            <th>RollNo</th>
+            <th>Name</th>
+            <th>Standard</th>
+            <th>School</th>
+            <th>Gender</th>
+            <th class="text-end pe-4">Percentage</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of students()">
+            <td class="ps-4 text-muted">{{s.regNo}}</td>
+            <td>{{s.rollNo}}</td>
+            <td class="fw-bold">{{s.name}}</td>
+            <td><span class="badge border text-dark">{{s.standard}}th</span></td>
+            <td>{{s.school}}</td>
+            <td>
+              <span class="badge rounded-pill" [class.bg-info]="s.gender === 'Male'" [class.bg-danger]="s.gender === 'Female'">
+                {{s.gender === 'Male' ? 'M' : 'F'}}
+              </span>
+            </td>
+            <td class="text-end pe-4 fw-bold" [class.text-success]="s.percentage >= 40" [class.text-danger]="s.percentage < 40">
+              {{s.percentage}}%
+            </td>
+          </tr>
+          <tr *ngIf="students().length === 0">
+            <td colspan="7" class="text-center py-4 text-muted small">No matches found for criteria</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
